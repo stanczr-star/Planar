@@ -1,0 +1,245 @@
+MichieKing.Pressure.P_vacuum {a : ℝ} (ha : 0 < a) :
+  Filter.Tendsto (fun x => Pressure.P a x / (x * √x)) (nhdsWithin 0 (Set.Ioi 0)) (nhds (2 / (3 * √a)))
+MichieKing.Pressure.r_comparison {a θ K : ℝ} (ha : 0 < a) (hθ : 0 < θ) (hK : 0 < K) :
+  ∃ c C,
+    0 < c ∧
+      0 < C ∧
+        ∀ s ∈ Set.Ioc 0 K,
+          c * √s ≤ Pressure.r a θ s ∧
+            Pressure.r a θ s ≤ C * √s ∧ c / √s ≤ deriv (Pressure.r a θ) s ∧ deriv (Pressure.r a θ) s ≤ C / √s
+MichieKing.Pressure.F_support {a θ K x y : ℝ} (ha : 0 < a) (hθ : 0 < θ) (hx : x ∈ Set.Icc 0 K) (hy : y ∈ Set.Icc 0 K) :
+  Pressure.curvature a θ K * (y - x) ^ 2 ≤ Pressure.F a θ y - Pressure.F a θ x - θ * Pressure.U a (x / θ) * (y - x)
+MichieKing.Entropy.MT.{u_1} {Ω : Type u_1} [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω) (n v : Ω → ℝ) (M C : ℝ) :
+  Prop
+MichieKing.Entropy.coercivity.{u_1} {Ω : Type u_1} [MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω} {n v : Ω → ℝ}
+  {M C θ a : ℝ} (ha : 0 < a) (hθ : 0 < θ) (hM : 0 < M) (hm : ∫ (x : Ω), n x ∂μ = M) (hn : ∀ᵐ (x : Ω) ∂μ, 0 ≤ n x)
+  (hi : MeasureTheory.Integrable n μ) (hl : MeasureTheory.Integrable (fun x => n x * Real.log (n x)) μ)
+  (hp : MeasureTheory.Integrable (fun x => n x * v x) μ)
+  (he : MeasureTheory.Integrable (fun x => Real.exp (8 * Real.pi / M * v x)) μ)
+  (hF : MeasureTheory.Integrable (fun x => Pressure.F a θ (n x)) μ) (hmt : Entropy.MT μ n v M C) :
+  (θ - M / (8 * Real.pi)) * Entropy.H μ n + Entropy.linear a θ * M - M / (8 * Real.pi) * (1 + (C - 1) * M) ≤
+    Entropy.energy a θ μ n v
+MichieKing.Entropy.subcritical (M θ : ℝ) : 0 < θ - M / (8 * Real.pi) ↔ M < 8 * Real.pi * θ
+MichieKing.first_ratio {a θ s ε : ℝ} (L : Law) (ha : 0 < a) (hθ : 0 < θ) (hε : 0 ≤ ε) (hs : 0 < s) :
+  L.D a θ ε s / L.mobility a θ ε s = θ * Pressure.r a θ s / s + θ * ε / s
+MichieKing.Balance.energy_identity.{u_1, u_2} {X : Type u_1} {E : Type u_2} [MeasurableSpace X]
+  {μ : MeasureTheory.Measure X} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {m : X → ℝ} {h : ℕ → ℝ} {d : X → ℝ}
+  (J gn gv : ↥(MeasureTheory.Lp E 2 μ)) (hms : AEMeasurable m μ) (hm : 0 ≤ᵐ[μ] m)
+  (hJ : ∀ᵐ (x : X) ∂μ, ↑↑J x = d x • ↑↑gn x - m x • ↑↑gv x) (hv : ∀ᵐ (x : X) ∂μ, m x = 0 → ↑↑J x = 0)
+  (hp : ∀ (j : ℕ), 0 < h j) (hdec : Antitone h) (ht : Filter.Tendsto h Filter.atTop (nhds 0)) {A B : ℕ → ℝ}
+  {a b cost : ℝ} (hA : Filter.Tendsto A Filter.atTop (nhds a)) (hB : Filter.Tendsto B Filter.atTop (nhds b))
+  (tested : ∀ (j : ℕ), B j + ∫ (x : X), inner ℝ (↑↑J x) ((d x / (m x + h j)) • ↑↑gn x - ↑↑gv x) ∂μ + cost = A j) :
+  MeasureTheory.Integrable (fun x => ‖↑↑J x‖ ^ 2 / m x) μ ∧ b + ∫ (x : X), ‖↑↑J x‖ ^ 2 / m x ∂μ + cost = a
+MichieKing.L2Estimate.uniform_second_moment {s t τ d A B G E : ℝ} {Y X N₃ N₄ v : ℝ → ℝ} (hst : s ≤ t) (hd : 0 < d)
+  (hτ : 0 ≤ τ) (hτ' : τ ≤ 1) (hB : 0 ≤ B) (hG : 0 ≤ G) (hE : 0 ≤ E) (hYs : 0 ≤ Y s)
+  (hdiss : τ * ∫ (x : ℝ) in Set.Icc s t, v x ^ 2 ≤ E)
+  (hFTC :
+    have F := 2 * B + 1 + d / 2 * (1 + G);
+    have U := L2Estimate.weighted s (d / 2) F (fun x => 1 + Y x) (L2Estimate.cumulative A d τ s v);
+    U t - U s = ∫ (x : ℝ) in Set.Icc s t, deriv U x)
+  (hdata :
+    ∀ᵐ (x : ℝ) ∂MeasureTheory.volume.restrict (Set.Icc s t),
+      DifferentiableAt ℝ Y x ∧
+        HasDerivAt (L2Estimate.cumulative A d τ s v) (L2Estimate.factor A d * (τ * v x) ^ 2) x ∧
+          0 ≤ X x ∧
+            0 ≤ Y x ∧
+              0 ≤ v x ∧
+                deriv Y x / 2 + d * X x ≤ N₃ x + τ * v x * N₄ x ∧
+                  N₃ x ≤ d / 2 * X x + B ∧ N₄ x ≤ A * (1 + √(X x) * (1 + √(Y x))) ∧ Y x ≤ G + X x) :
+  1 + Y t ≤ Real.exp (L2Estimate.factor A d * E) * max (1 + Y s) ((2 * B + 1 + d / 2 * (1 + G)) / (d / 2))
+MichieKing.Iteration.density_bound_of_comparison.{u_1, u_2} {X : Type u_1} [MeasurableSpace X]
+  {μ : MeasureTheory.Measure X} [MeasureTheory.IsFiniteMeasure μ] {T : Type u_2} {n : T → X → ℝ} {τ : T → ℝ}
+  {C B D H k : ℝ} (hC : 1 ≤ C) (hB : 1 ≤ B) (hD : 0 ≤ D) (hD' : 2 * D ≤ C) (hV : μ.real Set.univ ≤ C) (hH : 0 ≤ H)
+  (hinit : H ^ 2 ≤ B) (hτ : ∀ (t : T), 0 ≤ τ t)
+  (hint : ∀ (t : T) (j : ℕ), MeasureTheory.Integrable (fun x => max (n t x - k) 0 ^ Iteration.exponent j) μ)
+  (hbase : ∀ (t : T), ∫ (x : X), max (n t x - k) 0 ^ 2 ∂μ ≤ B)
+  (comp :
+    ∀ (j : ℕ) (L : ℝ),
+      1 ≤ L →
+        (∀ (t : T), ∫ (x : X), max (n t x - k) 0 ^ Iteration.exponent j ∂μ ≤ L) →
+          ∀ (t : T),
+            ∫ (x : X), max (n t x - k) 0 ^ Iteration.exponent (j + 1) ∂μ ≤
+              Real.exp (-τ t) * (μ.real Set.univ * H ^ Iteration.exponent (j + 1)) +
+                (1 - Real.exp (-τ t)) * (D * ↑(Iteration.exponent (j + 1)) ^ 8 * (1 + L ^ 2)))
+  (t : T) : ∀ᵐ (x : X) ∂μ, n t x ≤ k + Iteration.rootBound C B
+MichieKing.Second.entropy_second {a θ ε s K : ℝ} (L : Law) (ha : 0 < a) (hθ : 0 < θ) (he : 0 ≤ ε) (hK : 1 ≤ K)
+  (hs : s ∈ Set.Ioo 0 K) : HasDerivAt (deriv (Second.entropy L a θ K ε)) (1 / L.D a θ ε s) s
+MichieKing.Second.uniform {a θ K : ℝ} {e : ℕ → ℝ} (L : Law) (ha : 0 < a) (hθ : 0 < θ) (hK : 1 ≤ K)
+  (he : ∀ (j : ℕ), e j ∈ Set.Icc 0 1) (he0 : Filter.Tendsto e Filter.atTop (nhds 0)) :
+  TendstoUniformlyOn (fun j => Second.entropy L a θ K (e j)) (Second.entropy L a θ K 0) Filter.atTop (Set.Icc 0 K)
+MichieKing.WeakLimit.Equation.{u_1, u_2} {X : Type u_1} {E : Type u_2} [MeasurableSpace X] {μ : MeasureTheory.Measure X}
+  [NormedAddCommGroup E] [InnerProductSpace ℝ E] (L : Law) (a θ ε : ℝ) (n : ↥(MeasureTheory.Lp ℝ 2 μ))
+  (gn gv : ↥(MeasureTheory.Lp E 2 μ)) (z : WeakLimit.Test μ E) : Prop
+MichieKing.Cylinder.Solves.{u_1, u_2} {X : Type u_1} {E : Type u_2} [MeasurableSpace X] {μ : MeasureTheory.Measure X}
+  [NormedAddCommGroup E] [InnerProductSpace ℝ E] (L : Law) (a θ K : ℝ)
+  (G : ↥(MeasureTheory.Lp ℝ 2 μ) →L[ℝ] ↥(MeasureTheory.Lp E 2 μ))
+  (S : Set (↥(MeasureTheory.Lp E 2 μ) × ↥(MeasureTheory.Lp ℝ 2 μ))) (Z : Set (WeakLimit.Test μ E))
+  (n : ↥(MeasureTheory.Lp ℝ 2 μ)) (g : ↥(MeasureTheory.Lp E 2 μ)) : Prop
+MichieKing.Cylinder.exists_limit.{u_1, u_2} {X : Type u_1} {E : Type u_2} [MeasurableSpace X]
+  {μ : MeasureTheory.Measure X} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] (L : Law)
+  {a θ K C B : ℝ} (ha : 0 < a) (hθ : 0 < θ) (G : ↥(MeasureTheory.Lp ℝ 2 μ) →L[ℝ] ↥(MeasureTheory.Lp E 2 μ))
+  {S : Set (↥(MeasureTheory.Lp E 2 μ) × ↥(MeasureTheory.Lp ℝ 2 μ))} (hd : Dense (Prod.fst '' S))
+  (Z : Set (WeakLimit.Test μ E)) {e τ : ℕ → ℝ} (he : ∀ (j : ℕ), e j ∈ Set.Icc 0 1)
+  (he0 : Filter.Tendsto e Filter.atTop (nhds 0)) (ht : ∀ (j : ℕ), 0 ≤ τ j)
+  (ht0 : Filter.Tendsto τ Filter.atTop (nhds 0)) {vt n : ℕ → ↥(MeasureTheory.Lp ℝ 2 μ)}
+  {gn gv : ℕ → ↥(MeasureTheory.Lp E 2 μ)} (hcompact : IsCompact (closure (Set.range n)))
+  (hb : ∀ (j : ℕ), ∀ᵐ (x : X) ∂μ, ↑↑(n j) x ∈ Set.Icc 0 K) (hg : ∀ (j : ℕ), Cylinder.HasGradient S (n j) (gn j))
+  (hgB : ∀ (j : ℕ), ‖gn j‖ ≤ B) (henergy : ∀ (j : ℕ), τ j * ‖vt j‖ ^ 2 ≤ C)
+  (hv : ∀ (j : ℕ), gv j = G (n j - τ j • vt j))
+  (hap : ∀ (j : ℕ), ∀ z ∈ Z, WeakLimit.Equation L a θ (e j) (n j) (gn j) (gv j) z) :
+  ∃ x g φ,
+    StrictMono φ ∧
+      Filter.Tendsto (n ∘ φ) Filter.atTop (nhds x) ∧
+        Strong.WeakTo (gn ∘ φ) g ∧ Filter.Tendsto (gv ∘ φ) Filter.atTop (nhds (G x)) ∧ Cylinder.Solves L a θ K G S Z x g
+MichieKing.Boundary.tested_limit.{u_1} {a θ : ℝ} {Ω : Type u_1} [MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}
+  {n Q V w : Ω → ℝ} {L : ℝ → ℝ} {L₀ : ℝ} (ha : 0 < a) (hθ : 0 < θ) (hn : ∀ᵐ (u : Ω) ∂μ, 0 ≤ n u)
+  (hv : ∀ᵐ (u : Ω) ∂μ, n u = 0 → w u = 0)
+  (hQ : MeasureTheory.Integrable (fun u => θ * deriv (Pressure.r a θ) (n u) * Q u) μ)
+  (hV : MeasureTheory.Integrable V μ) (hw : MeasureTheory.Integrable w μ)
+  (hm : ∀ (d : ℝ), 0 < d → MeasureTheory.AEStronglyMeasurable (fun u => Boundary.source a θ d (n u) (Q u) (V u)) μ)
+  (hf : ∀ (d : ℝ), 0 < d → MeasureTheory.AEStronglyMeasurable (fun u => Boundary.ratio a θ d (n u) * w u) μ)
+  (hL : Filter.Tendsto L (nhdsWithin 0 (Set.Ioi 0)) (nhds L₀))
+  (htest :
+    ∀ (d : ℝ),
+      0 < d →
+        L d + ∫ (u : Ω), Boundary.ratio a θ d (n u) * w u ∂μ = ∫ (u : Ω), Boundary.source a θ d (n u) (Q u) (V u) ∂μ) :
+  L₀ + ∫ (u : Ω), w u ∂μ = ∫ (u : Ω), Boundary.B a θ (n u) (Q u) (V u) ∂μ
+MichieKing.Uniqueness.Energy (T : ℝ) (y z : ℝ → ℝ) : Prop
+MichieKing.Uniqueness.constant_zero {T : ℝ} {a z y : ℝ → ℝ} (e : Uniqueness.Energy T y z)
+  (ha : IntervalIntegrable a MeasureTheory.volume 0 T)
+  (hpos : ∀ᵐ (u : ℝ) ∂MeasureTheory.volume.restrict (Set.Icc 0 T), 1 ≤ a u) {A Y : ℝ} (hA : 1 ≤ A) (hY : 1 ≤ Y)
+  (hy : ∀ t ∈ Set.Icc 0 T, y t ≤ Y)
+  (hpair :
+    ∀ (q : ℕ),
+      2 ≤ q →
+        Even q →
+          ∀ᵐ (u : ℝ) ∂MeasureTheory.volume.restrict (Set.Icc 0 T),
+            ∃ D H V B G,
+              0 ≤ D ∧
+                z u / 2 + D = H + V + B + G ∧
+                  H ≤ ↑q * a u * A ^ (2 / ↑q) * y u ^ (1 - 1 / ↑q) ∧ V ≤ A * y u ∧ B ≤ 0 ∧ G ≤ A * y u)
+  (t : ℝ) : t ∈ Set.Icc 0 T → y t = 0
+MichieKing.Secant.mobility_secant {a θ x y : ℝ} (ha : 0 < a) (hθ : 0 < θ) (hx : 0 ≤ x) (hy : 0 ≤ y) :
+  (Law.slope.mobility a θ 0 y - Law.slope.mobility a θ 0 x) ^ 2 ≤
+    9 / (4 * θ) * (y - x) * (Secant.A a θ y - Secant.A a θ x)
+MichieKing.Secant.inverse_energy_zero.{u_1} {a θ : ℝ} {Ω : Type u_1} [MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}
+  {f g w : ℝ → Ω → ℝ} {Y Z : ℝ → ℝ} {C H T : ℝ} (ha : 0 < a) (hθ : 0 < θ) (hC : 0 ≤ C) (hH : 0 ≤ H)
+  (e : Uniqueness.Energy T Y Z)
+  (hdata :
+    ∀ᵐ (t : ℝ) ∂MeasureTheory.volume.restrict (Set.Icc 0 T),
+      (∀ᵐ (u : Ω) ∂μ, 0 ≤ f t u) ∧
+        (∀ᵐ (u : Ω) ∂μ, 0 ≤ g t u) ∧
+          MeasureTheory.Integrable
+              (fun u => (Law.slope.mobility a θ 0 (g t u) - Law.slope.mobility a θ 0 (f t u)) * w t u) μ ∧
+            MeasureTheory.Integrable (fun u => Secant.pairing a θ (f t u) (g t u)) μ ∧
+              MeasureTheory.Integrable (fun u => w t u ^ 2) μ ∧
+                ∫ (u : Ω), w t u ^ 2 ∂μ ≤ C * Y t ∧
+                  Z t / 2 + ∫ (u : Ω), Secant.pairing a θ (f t u) (g t u) ∂μ ≤
+                    ∫ (u : Ω), (Law.slope.mobility a θ 0 (g t u) - Law.slope.mobility a θ 0 (f t u)) * w t u ∂μ +
+                      H * Y t)
+  (t : ℝ) : t ∈ Set.Icc 0 T → Y t = 0
+MichieKing.Dissipation.normalized_limit.{u_1, u_2} {Q : Type u_1} {E : Type u_2} [MeasurableSpace Q]
+  {μ : MeasureTheory.Measure Q} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {a θ K C B : ℝ} (L : Law) (ha : 0 < a)
+  (hθ : 0 < θ) {e : ℕ → ℝ} (he : ∀ (j : ℕ), e j ∈ Set.Icc 0 1) (he0 : Filter.Tendsto e Filter.atTop (nhds 0))
+  {n : ℕ → ↥(MeasureTheory.Lp ℝ 2 μ)} {u : ↥(MeasureTheory.Lp ℝ 2 μ)}
+  (hn : ∀ (j : ℕ), ∀ᵐ (q : Q) ∂μ, ↑↑(n j) q ∈ Set.Icc 0 K) (hu : ∀ᵐ (q : Q) ∂μ, ↑↑u q ∈ Set.Icc 0 K)
+  (hc : ∀ᵐ (q : Q) ∂μ, Filter.Tendsto (fun j => ↑↑(n j) q) Filter.atTop (nhds (↑↑u q)))
+  {gn gv X : ℕ → ↥(MeasureTheory.Lp E 2 μ)} {g v Y : ↥(MeasureTheory.Lp E 2 μ)} (hw : Strong.WeakTo gn g)
+  (hB : ∀ (j : ℕ), ‖gn j‖ ≤ B) (hv : Filter.Tendsto gv Filter.atTop (nhds v)) (hX : Strong.WeakTo X Y)
+  (hC : ∀ (j : ℕ), ‖X j‖ ≤ C)
+  (hflux :
+    ∀ (j : ℕ),
+      ∀ᵐ (q : Q) ∂μ,
+        √(L.mobility a θ (e j) (↑↑(n j) q)) • ↑↑(X j) q =
+          L.D a θ (e j) (↑↑(n j) q) • ↑↑(gn j) q - L.mobility a θ (e j) (↑↑(n j) q) • ↑↑(gv j) q) :
+  ∀ᵐ (q : Q) ∂μ, √(L.mobility a θ 0 (↑↑u q)) • ↑↑Y q = L.D a θ 0 (↑↑u q) • ↑↑g q - L.mobility a θ 0 (↑↑u q) • ↑↑v q
+MichieKing.Dissipation.cut_agreement.{u_1, u_2} {Q : Type u_1} {E : Type u_2} [MeasurableSpace Q]
+  {μ : MeasureTheory.Measure Q} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {m : Q → ℝ}
+  {Y z : ↥(MeasureTheory.Lp E 2 μ)} {J : Q → E} {clock : Q → ℝ} {t : ℝ} (h : ∀ᵐ (q : Q) ∂μ, √(m q) • ↑↑Y q = J q)
+  (hz : ∀ᵐ (q : Q) ∂μ, ↑↑z q = if clock q < t then (√(m q))⁻¹ • J q else 0) :
+  (∀ᵐ (q : Q) ∂μ, t ≤ clock q → ↑↑z q = 0) ∧ ∀ᵐ (q : Q) ∂μ, ↑↑z q ≠ 0 → ↑↑Y q = ↑↑z q
+MichieKing.Tangent.moving_energy_strong.{u_1, u_2, u_3, u_4} {Ω : Type u_1} [MeasurableSpace Ω]
+  {μ : MeasureTheory.Measure Ω} [MeasureTheory.IsFiniteMeasure μ] {a θ K : ℝ} {x : ↥(MeasureTheory.Lp ℝ 2 μ)}
+  {n : ℕ → ↥(MeasureTheory.Lp ℝ 2 μ)} {Q : Type u_2} {P : Type u_3} {Z : Type u_4} [MeasurableSpace Q]
+  {ν : MeasureTheory.Measure Q} [NormedAddCommGroup P] [InnerProductSpace ℝ P] [CompleteSpace P] [NormedAddCommGroup Z]
+  [InnerProductSpace ℝ Z] {clock : Q → ℝ} (hm : Measurable clock) {t : ℝ} {s : ℕ → ℝ}
+  (hs : Filter.Tendsto s Filter.atTop (nhds t)) (ha : 0 < a) (hθ : 0 < θ) (hK : 0 < K)
+  (G : ↥(MeasureTheory.Lp ℝ 2 μ) →L[ℝ] ↥(MeasureTheory.Lp ℝ 2 μ)) (hG : IsCompactOperator ⇑G)
+  (B : ↥(MeasureTheory.Lp ℝ 2 μ) →L[ℝ] P) (hB : IsCompactOperator ⇑B) (hx : ∀ᵐ (q : Ω) ∂μ, ↑↑x q ∈ Set.Icc 0 K)
+  (hn : ∀ (j : ℕ), ∀ᵐ (q : Ω) ∂μ, ↑↑(n j) q ∈ Set.Icc 0 K) (hw : Strong.WeakTo n x) {v : ℕ → P}
+  {z Xlim : ↥(MeasureTheory.Lp Z 2 ν)} {X : ℕ → ↥(MeasureTheory.Lp Z 2 ν)} {C : ℝ}
+  (hz : ∀ᵐ (q : Q) ∂ν, t ≤ clock q → ↑↑z q = 0) (hX : Strong.WeakTo X Xlim) (hb : ∀ (j : ℕ), ‖X j‖ ≤ C)
+  (hag : ∀ᵐ (q : Q) ∂ν, ↑↑z q ≠ 0 → ↑↑Xlim q = ↑↑z q) {R start : ℕ → ℝ} {initial : ℝ}
+  (hstart : Filter.Tendsto start Filter.atTop (nhds initial)) (hR : ∀ (j : ℕ), 0 ≤ R j)
+  (happ :
+    ∀ (j : ℕ),
+      Entropy.energy a θ μ ↑↑(n j) ↑↑(G (n j)) + ‖v j - B (n j)‖ ^ 2 / 2 + ‖Strong.timeCut hm (s j) (X j)‖ ^ 2 + R j ≤
+        start j)
+  (hlim : Entropy.energy a θ μ ↑↑x ↑↑(G x) + ‖z‖ ^ 2 = initial) :
+  Filter.Tendsto n Filter.atTop (nhds x) ∧
+    Filter.Tendsto v Filter.atTop (nhds (B x)) ∧
+      Filter.Tendsto (fun j => Strong.timeCut hm (s j) (X j)) Filter.atTop (nhds z) ∧
+        Filter.Tendsto R Filter.atTop (nhds 0) ∧
+          Filter.Tendsto (fun j => Tangent.internal a θ (n j)) Filter.atTop (nhds (Tangent.internal a θ x))
+MichieKing.Gradient.Identity.{u_1, u_2, u_3} {a θ ε K : ℝ} {X : Type u_1} {E : Type u_2} [MeasurableSpace X]
+  {μ : MeasureTheory.Measure X} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {Ω : Type u_3} [MeasurableSpace Ω]
+  {ν : MeasureTheory.Measure Ω} (L : Law) (ha : 0 < a) (hθ : 0 < θ) (he : 0 ≤ ε) {n : ↥(MeasureTheory.Lp ℝ 2 μ)}
+  (hn : ∀ᵐ (x : X) ∂μ, ↑↑n x ∈ Set.Icc 0 K) (u w : ↥(MeasureTheory.Lp ℝ 2 ν)) (gn gv : ↥(MeasureTheory.Lp E 2 μ)) : Prop
+MichieKing.Gradient.strong_gradient.{u_1, u_2, u_3} {a θ K : ℝ} {e : ℕ → ℝ} {X : Type u_1} {E : Type u_2}
+  [MeasurableSpace X] {μ : MeasureTheory.Measure X} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {Ω : Type u_3}
+  [MeasurableSpace Ω] {ν : MeasureTheory.Measure Ω} [MeasureTheory.IsFiniteMeasure ν] (L : Law) (ha : 0 < a)
+  (hθ : 0 < θ) (hK : 1 ≤ K) (he : ∀ (j : ℕ), e j ∈ Set.Icc 0 1) (he0 : Filter.Tendsto e Filter.atTop (nhds 0))
+  {n : ℕ → ↥(MeasureTheory.Lp ℝ 2 μ)} {n₀ : ↥(MeasureTheory.Lp ℝ 2 μ)}
+  (hn : ∀ (j : ℕ), ∀ᵐ (x : X) ∂μ, ↑↑(n j) x ∈ Set.Icc 0 K) (hn₀ : ∀ᵐ (x : X) ∂μ, ↑↑n₀ x ∈ Set.Icc 0 K)
+  (hc : ∀ᵐ (x : X) ∂μ, Filter.Tendsto (fun j => ↑↑(n j) x) Filter.atTop (nhds (↑↑n₀ x)))
+  {u w : ℕ → ↥(MeasureTheory.Lp ℝ 2 ν)} {u₀ w₀ : ↥(MeasureTheory.Lp ℝ 2 ν)}
+  (hu : ∀ (j : ℕ), ∀ᵐ (x : Ω) ∂ν, ↑↑(u j) x ∈ Set.Icc 0 K) (hw : ∀ (j : ℕ), ∀ᵐ (x : Ω) ∂ν, ↑↑(w j) x ∈ Set.Icc 0 K)
+  (hu₀ : ∀ᵐ (x : Ω) ∂ν, ↑↑u₀ x ∈ Set.Icc 0 K) (hw₀ : ∀ᵐ (x : Ω) ∂ν, ↑↑w₀ x ∈ Set.Icc 0 K)
+  (htu : Filter.Tendsto u Filter.atTop (nhds u₀)) (htw : Filter.Tendsto w Filter.atTop (nhds w₀))
+  {gn gv : ℕ → ↥(MeasureTheory.Lp E 2 μ)} {gn₀ gv₀ : ↥(MeasureTheory.Lp E 2 μ)} {B : ℝ}
+  (hv : Filter.Tendsto gv Filter.atTop (nhds gv₀)) (hgn : Strong.WeakTo gn gn₀) (hB : ∀ (j : ℕ), ‖gn j‖ ≤ B)
+  (hap : ∀ (j : ℕ), Gradient.Identity L ha hθ ⋯ ⋯ (u j) (w j) (gn j) (gv j))
+  (hlim : Gradient.Identity L ha hθ ⋯ hn₀ u₀ w₀ gn₀ gv₀) : Filter.Tendsto gn Filter.atTop (nhds gn₀)
+MichieKing.Omega.goodTime_selector {A D B : ℝ → ℝ} {C b : ℝ} {P : ℝ → Prop} (hC : 0 < C) (hB : AntitoneOn B (Set.Ici 0))
+  (hb : ∀ (t : ℝ), 0 ≤ t → b ≤ B t)
+  (hA : ∀ (t : ℝ), 0 ≤ t → MeasureTheory.IntegrableOn A (Set.Icc t (t + 1)) MeasureTheory.volume)
+  (hD : ∀ (t : ℝ), 0 ≤ t → MeasureTheory.IntegrableOn D (Set.Icc t (t + 1)) MeasureTheory.volume)
+  (hreg : ∀ᵐ (s : ℝ), 0 ≤ s → P s ∧ 0 ≤ A s ∧ 0 ≤ D s)
+  (hbound : ∀ (t : ℝ), 0 ≤ t → ∫ (s : ℝ) in Set.Icc t (t + 1), A s ≤ C)
+  (hdrop : ∀ (t : ℝ), 0 ≤ t → ∫ (s : ℝ) in Set.Icc t (t + 1), D s ≤ B t - B (t + 1)) :
+  ∃ σ,
+    Filter.Tendsto σ Filter.atTop Filter.atTop ∧
+      Filter.Tendsto (D ∘ σ) Filter.atTop (nhds 0) ∧
+        ∀ (t : ℝ), 0 ≤ t → σ t ∈ Set.Icc t (t + 1) ∧ P (σ t) ∧ A (σ t) ≤ 2 * C
+MichieKing.Omega.extracts_of_windows.{u_1, u_2} {X : Type u_1} [MetricSpace X] {u : ℝ → X} {E : Set X} {Y : Type u_2}
+  [MetricSpace Y] {A D J : ℝ → ℝ} {C b M : ℝ} {P : ℝ → Prop} {K : Set X} (F : X → ℝ) (w : X → Y) (hw : Continuous w)
+  (hC : 0 < C) (hB : AntitoneOn (F ∘ u) (Set.Ici 0)) (hb : ∀ (t : ℝ), 0 ≤ t → b ≤ F (u t))
+  (hA : ∀ (t : ℝ), 0 ≤ t → MeasureTheory.IntegrableOn A (Set.Icc t (t + 1)) MeasureTheory.volume)
+  (hD : ∀ (t : ℝ), 0 ≤ t → MeasureTheory.IntegrableOn D (Set.Icc t (t + 1)) MeasureTheory.volume)
+  (hreg : ∀ᵐ (s : ℝ), 0 ≤ s → P s ∧ 0 ≤ A s ∧ 0 ≤ D s)
+  (hbound : ∀ (t : ℝ), 0 ≤ t → ∫ (s : ℝ) in Set.Icc t (t + 1), A s ≤ C)
+  (hdrop : ∀ (t : ℝ), 0 ≤ t → ∫ (s : ℝ) in Set.Icc t (t + 1), D s ≤ F (u t) - F (u (t + 1)))
+  (hJ : ∀ (s : ℝ), 0 ≤ s → P s → 0 ≤ J s ∧ J s ^ 2 ≤ M * D s)
+  (hstep : ∀ (t : ℝ), 0 ≤ t → ∀ s ∈ Set.Icc t (t + 1), dist (w (u s)) (w (u t)) ^ 2 ≤ M * (F (u t) - F (u (t + 1))))
+  (hK : IsCompact K) (hF : ContinuousOn F K) (bounds : ∀ (s : ℝ), 0 ≤ s → P s → A s ≤ 2 * C → u s ∈ K)
+  (stationary :
+    ∀ (s : ℕ → ℝ) (x : X),
+      Filter.Tendsto s Filter.atTop Filter.atTop →
+        (∀ᶠ (j : ℕ) in Filter.atTop, P (s j) ∧ A (s j) ≤ 2 * C) →
+          Filter.Tendsto (u ∘ s) Filter.atTop (nhds x) → Filter.Tendsto (J ∘ s) Filter.atTop (nhds 0) → x ∈ E)
+  (strong :
+    ∀ (t : ℕ → ℝ) (x : X),
+      Filter.Tendsto t Filter.atTop Filter.atTop →
+        x ∈ E →
+          Filter.Tendsto (w ∘ u ∘ t) Filter.atTop (nhds (w x)) →
+            Filter.Tendsto (F ∘ u ∘ t) Filter.atTop (nhds (F x)) → Filter.Tendsto (u ∘ t) Filter.atTop (nhds x)) :
+  Omega.ExtractsInto u E
+MichieKing.Omega.largeTime.{u_1} {X : Type u_1} [MetricSpace X] {u : ℝ → X} {E : Set X}
+  (hc : ContinuousOn u (Set.Ici 0)) (h : Omega.ExtractsInto u E) :
+  IsCompact (closure (Omega.orbit u)) ∧
+    IsCompact (Omega.limitSet u) ∧
+      IsConnected (Omega.limitSet u) ∧
+        Omega.limitSet u ⊆ E ∧
+          Filter.Tendsto (fun t => Metric.infDist (u t) (Omega.limitSet u)) Filter.atTop (nhds 0) ∧
+            ((∀ x ∈ E, ∃ U, IsOpen U ∧ x ∈ U ∧ E ∩ U ⊆ {x}) →
+              ∃ x ∈ E, Omega.limitSet u = {x} ∧ Filter.Tendsto u Filter.atTop (nhds x))

@@ -1,0 +1,24 @@
+Lean (version 4.24.0, x86_64-unknown-linux-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+✔ [2498/2509] Built MichieKing.L2Estimate (5.0s)
+✔ [2499/2510] Built MichieKing.Iteration (5.2s)
+✔ [2500/2517] Built MichieKing.Pressure (6.2s)
+✔ [2502/2517] Built MichieKing.Balance (2.5s)
+✔ [2505/2524] Built MichieKing.Strong (3.5s)
+✔ [2510/2524] Built MichieKing.Coefficients (2.9s)
+✔ [2511/2524] Built MichieKing.Uniqueness (3.8s)
+✔ [2512/2524] Built MichieKing.Omega (3.2s)
+✔ [2513/2524] Built MichieKing.SecondEntropy (2.9s)
+✔ [2514/2524] Built MichieKing.Entropy (2.9s)
+✔ [2515/2524] Built MichieKing.Secant (3.4s)
+✔ [2516/2524] Built MichieKing.WeakLimit (4.1s)
+✔ [2517/2524] Built MichieKing.Primitive (2.0s)
+✔ [2518/2524] Built MichieKing.Tangent (3.2s)
+✔ [2519/2524] Built MichieKing.Boundary (3.2s)
+✔ [2520/2524] Built MichieKing.Gradient (3.1s)
+✔ [2521/2524] Built MichieKing.Dissipation (2.2s)
+✔ [2522/2524] Built MichieKing.Cylinder (2.5s)
+✔ [2523/2524] Built MichieKing (1.5s)
+Build completed successfully (2524 jobs).
+PASS. 18 modules, 244 public theorems and lemmas.
+Dependencies found by #print axioms: Classical.choice, Quot.sound, propext
+PASS. The single-file edition compiled.
