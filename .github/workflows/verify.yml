@@ -1,0 +1,12 @@
+name: Verify Michie-King evolution
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+      - name: Check proofs, axioms and single-file edition
+        run: bash scripts/verify.sh
