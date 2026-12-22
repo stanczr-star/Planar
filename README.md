@@ -1,11 +1,16 @@
+[![Planar — a stellar density profile rising above a plane of blue contours. Open page 13 of the paper.](./planar.png)](https://arxiv.org/pdf/2612.34768#page=13)
+
 # The planar Michie–King evolution below critical mass
 
-**Lean 4 companion to the manuscript by Robert Stańczy and Dorota Bors**  
-21 December 2026 · Lean 4.24.0 · mathlib v4.24.0
+**Robert Stańczy and Dorota Bors** · [arXiv:2612.34768](https://arxiv.org/abs/2612.34768) · 21 December 2026
 
-This is a **partial formalization** of the December manuscript extending the result announced by Bors and Stańczy in *Communications in Mathematical Physics* 382 (2021), Theorem 7.1. Lean checks the kinetic law, numerical constants and several analytic arguments for both transport coefficients. The global PDE theorems still require mathematical inputs outside this project.
+**[Lean formalization · PDF, page 13](https://arxiv.org/pdf/2612.34768#page=13)** · [Same paragraph in HTML](https://arxiv.org/html/2612.34768v1#S8.SS0.SSS0.Px3) · [Full paper](https://arxiv.org/pdf/2612.34768)
 
-The October supplement treated bounded weak existence for $N=1$ and an energy inequality. The December manuscript also treats $N=r$, proves an energy identity and develops uniqueness, strong convergence and large-time limits. This companion follows the December text. Both versions use the same planar vacuum coefficient $2/(3\sqrt a)$.
+[![Verify Michie-King evolution](https://github.com/stanczr-star/Planar/actions/workflows/verify.yml/badge.svg)](https://github.com/stanczr-star/Planar/actions/workflows/verify.yml)  Lean 4.24.0 · mathlib v4.24.0 · [244 audited results](./verification/axioms.txt)
+
+The paper extends the global existence result announced in [Theorem 7.1 of Bors and Stańczy (2021)](https://doi.org/10.1007/s00220-021-03981-8) to a second transport law. Below the critical mass $8\pi\theta$, it proves boundedness, uniqueness and strong convergence of the parabolic approximation for both laws.
+
+**Planar** is the partial Lean 4 formalization cited in [reference 11](https://arxiv.org/html/2612.34768v1#bib.bib11). It verifies the pressure law, selected entropy estimates and steps in the uniqueness and convergence proofs. The construction of approximate solutions and the required compactness estimates remain hypotheses.
 
 ## What to inspect first
 
@@ -18,7 +23,7 @@ $$
 |m(y)-m(x)|^2\leq \frac{9}{4\theta}(y-x)(A(y)-A(x)).
 $$
 
-All names start with `MichieKing.`. The two laws are `Law.unit` for $N=1$ and `Law.slope` for $N=r$, with $r(s)=P'(s/\theta)$. Open `Guide.lean` for the main declarations or read `verification/statements.txt` for their types and hypotheses.
+All names start with `MichieKing.`. The two laws are `Law.unit` for $N=1$ and `Law.slope` for $N=r$, with $r(s)=P'(s/\theta)$. Open [`Guide.lean`](./Guide.lean) for the main declarations or read [`verification/statements.txt`](./verification/statements.txt) for their types and hypotheses.
 
 ## Correspondence with the paper
 
@@ -56,21 +61,17 @@ lake build
 lake env lean Guide.lean
 ```
 
-The separately supplied `Michie_King_evolution.lean` contains all project proofs in one file. It requires the same mathlib environment. It can be checked with `lake env lean Michie_King_evolution.lean` after placing it in the project directory. It defines the same names as the modular library, so use one edition at a time.
+The verification script also assembles the proofs in `.lake/Michie_King_evolution.lean` and checks that this single file compiles in the same mathlib environment.
 
 ## Verification record
 
 The local build checked 18 proof modules and the aggregate import. All 244 public theorems and lemmas passed the axiom audit. The only dependencies reported were `propext`, `Classical.choice` and `Quot.sound`. The proof sources contain no `sorry`, `admit` or custom axiom declarations. The single-file edition compiled separately.
 
-The local build used unpacked source archives and the mathlib binary cache, with Lake path overrides for the dependency directories. The portable manifest records the Git revisions. The GitHub Actions workflow is supplied for future runs. No remote run or publication is claimed.
+The local build used unpacked source archives and the mathlib binary cache, with Lake path overrides for the dependency directories. The portable manifest records the Git revisions. [GitHub Actions run 1](https://github.com/stanczr-star/Planar/actions/runs/50807250892) passed on commit [`f223c7e`](https://github.com/stanczr-star/Planar/commit/f223c7e4c1b51c04f763909f8fed7459256141f1).
 
-- `verification/build.log` records the build and verification results.
-- `verification/axioms.txt` gives the dependencies of each public result.
-- `verification/statements.txt` shows the selected theorem signatures.
-- `SHA256SUMS` records the checksums of the files in the distribution.
+- [`verification/build.log`](./verification/build.log) records the build and verification results.
+- [`verification/axioms.txt`](./verification/axioms.txt) gives the dependencies of each public result.
+- [`verification/statements.txt`](./verification/statements.txt) shows the selected theorem signatures.
+- [`SHA256SUMS`](./SHA256SUMS) records the checksums of the files in the distribution.
 
-The December source used for the correspondence was `Michie_King_evolution.tex`, SHA-256 `1399e0a6905d602f6c8b5a34c047836c521f4e4051d1ef8da99fe463676b563b`. The single-file edition has SHA-256 `5fd069b7bb14744252b3a9da3ea9f105c0e5845010e8332f1d97516dc3f1413f`.
-
-## Suggested sentence for the manuscript
-
-> A companion Lean 4 development verifies the pressure law, selected entropy and iteration estimates, and several conditional steps in the proofs of compactness, uniqueness and convergence. The construction of the approximate solutions and the analytic compactness and regularity inputs remain in the written proof.
+The pre-submission source used for the original correspondence was `Michie_King_evolution.tex`, SHA-256 `1399e0a6905d602f6c8b5a34c047836c521f4e4051d1ef8da99fe463676b563b`. The single-file edition has SHA-256 `5fd069b7bb14744252b3a9da3ea9f105c0e5845010e8332f1d97516dc3f1413f`.
